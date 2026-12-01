@@ -2,7 +2,7 @@
 # Sprawdzenie: python skrypty/sprawdz_wersje.py
 
 78eeb73cb5b14905  biuro/__init__.py
-6b06b7e450366752  biuro/baza.py
+56d92976c212f5b3  biuro/baza.py
 325bd8324f98a484  biuro/config.py
 dee19f951f480ff7  biuro/deterministyczne.py
 4a7d4527515cd364  biuro/ekstrakcja.py
@@ -11,7 +11,7 @@ db55ec6d28d6192d  biuro/listy.py
 fc7a7d6ed013473d  biuro/llm.py
 da41495d872893f7  biuro/mail/__init__.py
 070bc65a3f28fb1b  biuro/mail/imap_client.py
-ae0a8bea109d1ecc  biuro/mail/pipeline.py
+a0969f16607fae35  biuro/mail/pipeline.py
 185dbf3599db7f90  biuro/odprawa.py
 f0080f505af9699d  biuro/pii.py
 cc0aa56699b17ebe  biuro/polszczyzna.py
@@ -43,7 +43,7 @@ e363c8b36cecbe92  skrypty/zrob_umowe.py
 d8fbf49f054470bb  testy/baza_testowa.py
 ba13970d63b6de4e  testy/test_deterministyczne.py
 a44cc79dd8c429cd  testy/test_dokumenty.py
-8b698bdce560a036  testy/test_dopasowanie_zgloszen.py
+1836e1874726b212  testy/test_dopasowanie_zgloszen.py
 02bdcfbc4dec8b7b  testy/test_flaga_do_czlowieka.py
 4984c8e7af768cbd  testy/test_panel.py
 f1586d07ae09c772  testy/test_pobieranie_poczty.py
@@ -52,6 +52,7 @@ ebfb0d2251e30dab  testy/test_podsumowanie_poczty.py
 3217cfab6be419b7  testy/test_rag_embeddingi.py
 f4c6ca2332988219  testy/test_skladanie_promptow.py
 84591a07c65a7499  testy/test_urwany_json.py
+d088cbae2869b9d3  testy/test_uzupelnianie_danych.py
 8a8fa3aa472b54ac  testy/test_wybor_wyjazdu.py
 9389ee3efcf13ef4  testy/test_wyjazd_przy_zgloszeniu.py
-a242450c735684c2  testy/uruchom_wszystkie.py
+dba4dd63ca4359c0  testy/uruchom_wszystkie.py

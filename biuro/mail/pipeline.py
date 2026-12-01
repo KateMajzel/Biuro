@@ -816,8 +816,11 @@ def przebieg(dni: int = 7, na_sucho: bool = False,
                     if det.odrzucone:
                         opis(f"      odrzucone (zły kształt): {len(det.odrzucone)}")
                     if not na_sucho and zgl_id:
-                        zapisz_dane_wrazliwe(zgl_id, dane)
-                        ustaw_status(zgl_id, "dane_komplet" if not dane.braki_do_umowy() else "dane_czesciowe")
+                        zapisane = zapisz_dane_wrazliwe(zgl_id, dane)
+                        ustaw_status(
+                            zgl_id,
+                            "dane_komplet" if not zapisane.braki_do_umowy() else "dane_czesciowe",
+                        )
                     statystyki["dane_do_umowy"] += 1
 
                 elif klasyfikacja.typ is TypMaila.REZERWACJA:

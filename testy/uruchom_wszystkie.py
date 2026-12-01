@@ -28,6 +28,7 @@ TESTY = (
     "testy/test_flaga_do_czlowieka.py",
     "testy/test_rag_embeddingi.py",
     "testy/test_dopasowanie_zgloszen.py",
+    "testy/test_uzupelnianie_danych.py",
     "testy/test_polszczyzna.py",
     "testy/test_wybor_wyjazdu.py",
     "testy/test_wyjazd_przy_zgloszeniu.py",

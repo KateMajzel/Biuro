@@ -243,10 +243,9 @@ def dopasuj_zgloszenie(
     osobnym zgłoszeniem i osobną umową. Ta funkcja brała wcześniej
     NAJNOWSZE zgłoszenie z danego adresu — czyli uczestnik, który zapisał się
     na Lofoty i na Svalbard, a potem dosłał PESEL do umowy na Lofoty,
-    wpisywał go do zgłoszenia na Svalbard. Zapis danych wrażliwych działa
-    przez INSERT OR REPLACE, więc przy kolejnym mailu dane podmieniłyby się
-    po cichu: jedna umowa bez numeru, druga z numerem przysłanym w innej
-    sprawie.
+    wpisywał go do zgłoszenia na Svalbard. Nawet przy uzupełnianiu tylko
+    niepustych pól taki zapis przypisuje numer do niewłaściwej umowy:
+    jedna pozostaje bez numeru, druga dostaje numer przysłany w innej sprawie.
 
     Gdy kandydatów jest więcej niż jeden, próbujemy rozstrzygnąć po kierunku
     wymienionym w treści maila. Jeśli to nie wystarcza, **nie zgadujemy** —
@@ -300,26 +299,54 @@ def dopasuj_zgloszenie(
     )
 
 
-def zapisz_dane_wrazliwe(zgloszenie_id: int, dane: "DaneWrazliwe", usunac_po: str | None = None) -> None:
-    """Zapis do osobnej tabeli. Nic z tych pól nie trafia do logów ani do promptów."""
+def zapisz_dane_wrazliwe(
+    zgloszenie_id: int, dane: DaneWrazliwe, usunac_po: str | None = None
+) -> DaneWrazliwe:
+    """Uzupełnia osobną tabelę i zwraca rzeczywiście zapisane dane.
+
+    None, pusty tekst i same białe znaki oznaczają brak nowych danych,
+    także dla terminu retencji. Nie usuwają wcześniejszych wartości.
+    Niepusta wartość koryguje poprzednią. Usuwanie danych jest osobną
+    operacją. Nic z tych pól nie trafia do logów ani do promptów.
+    """
+    def niepuste(wartosc: str | None) -> str | None:
+        if wartosc is None:
+            return None
+        return wartosc.strip() or None
+
     with polaczenie() as conn:
         conn.execute(
-            """INSERT OR REPLACE INTO dane_wrazliwe
+            """INSERT INTO dane_wrazliwe
                (zgloszenie_id, zapisano, data_urodzenia, pesel, numer_dokumentu,
                 ulica, kod_pocztowy, miasto, usunac_po)
-               VALUES (?,?,?,?,?,?,?,?,?)""",
+               VALUES (?,?,?,?,?,?,?,?,?)
+               ON CONFLICT(zgloszenie_id) DO UPDATE SET
+                 zapisano = excluded.zapisano,
+                 data_urodzenia = COALESCE(excluded.data_urodzenia, dane_wrazliwe.data_urodzenia),
+                 pesel = COALESCE(excluded.pesel, dane_wrazliwe.pesel),
+                 numer_dokumentu = COALESCE(excluded.numer_dokumentu, dane_wrazliwe.numer_dokumentu),
+                 ulica = COALESCE(excluded.ulica, dane_wrazliwe.ulica),
+                 kod_pocztowy = COALESCE(excluded.kod_pocztowy, dane_wrazliwe.kod_pocztowy),
+                 miasto = COALESCE(excluded.miasto, dane_wrazliwe.miasto),
+                 usunac_po = COALESCE(excluded.usunac_po, dane_wrazliwe.usunac_po)""",
             (
                 zgloszenie_id,
                 datetime.now().isoformat(timespec="seconds"),
-                dane.data_urodzenia,
-                dane.pesel,
-                dane.numer_dokumentu,
-                dane.ulica,
-                dane.kod_pocztowy,
-                dane.miasto,
-                usunac_po,
+                niepuste(dane.data_urodzenia),
+                niepuste(dane.pesel),
+                niepuste(dane.numer_dokumentu),
+                niepuste(dane.ulica),
+                niepuste(dane.kod_pocztowy),
+                niepuste(dane.miasto),
+                niepuste(usunac_po),
             ),
         )
+        zapisane = conn.execute(
+            """SELECT data_urodzenia, pesel, numer_dokumentu, ulica, kod_pocztowy, miasto
+               FROM dane_wrazliwe WHERE zgloszenie_id = ?""",
+            (zgloszenie_id,),
+        ).fetchone()
+        return DaneWrazliwe(**dict(zapisane))
 
 
 def _nadpisz_zgloszenie(zgloszenie_id: int, uczestnik: Uczestnik) -> None:
