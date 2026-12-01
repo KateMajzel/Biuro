@@ -7,7 +7,7 @@ Skąd ten plik. Jedna osoba może zgłosić się na kilka wyjazdów i każdy tak
 wyjazd jest osobnym zgłoszeniem i osobną umową. Dopasowanie brało wcześniej
 NAJNOWSZE zgłoszenie z danego adresu, więc uczestnik zapisany na dwa wyjazdy,
 dosyłając PESEL do pierwszej umowy, wpisywał go do drugiego zgłoszenia.
-Zapis danych wrażliwych działa przez INSERT OR REPLACE, więc kolejny mail
+Zapis danych wrażliwych działał wtedy przez INSERT OR REPLACE, więc kolejny mail
 podmieniłby dane po cichu: jedna umowa bez numeru, druga z numerem
 przysłanym w zupełnie innej sprawie.
 
